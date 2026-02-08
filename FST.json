@@ -1,0 +1,21 @@
+{
+  "name": "FundMe Silver Tier — Celestial Sentinel",
+  "description": "Awarded to supporters who have contributed a total of at least $200. The Silver Sentinel is a cosmic guardian forged from eternal liquid silver, symbolizing trust and early commitment to the FundMe protocol.",
+  "image": "ipfs://bafkreif6yilhouxxzcqgg3knkvggpjtbjvquonhui7os67jlb3zi4ppywu",
+  "attributes": [
+    { "trait_type": "Tier", "value": "Silver" },
+    { "trait_type": "Contribution Level", "value": "$200+" },
+    { "trait_type": "Material", "value": "Liquid Silver" },
+    { "trait_type": "Aura", "value": "Solar Flare" },
+    {
+      "display_type": "boost_percentage",
+      "trait_type": "Support Power",
+      "value": 25
+    },
+    {
+      "display_type": "number",
+      "trait_type": "Generation",
+      "value": 1
+    }
+  ]
+}
