@@ -6,19 +6,16 @@ import {FundMe} from "src/FundMe.sol";
 import {MockV3Aggregator} from "@chainlink/contracts/src/v0.8/tests/MockV3Aggregator.sol";
 import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 
-
-contract FormalVerificationTest is Test{
-    
+contract FormalVerificationTest is Test {
     FundMe public fundMe;
 
     function setUp() public {
-       MockV3Aggregator mockPriceFeed = new MockV3Aggregator(18, 2000e8);
+        MockV3Aggregator mockPriceFeed = new MockV3Aggregator(18, 2000e8);
         fundMe = new FundMe(AggregatorV3Interface(address(mockPriceFeed)));
-        
+
         // Pastikan kampanye terbuka sebelum tes dimulai
         fundMe.openCampaign(1000e18, block.timestamp + 1 days);
     }
-
 
     function check_TotalFundsIntegrity(uint256 amount) public {
         vm.assume(amount >= 0.0025 ether && amount <= 100 ether);
@@ -43,10 +40,9 @@ contract FormalVerificationTest is Test{
         vm.prank(caller);
 
         try fundMe.withdraw(fundMe.getCurrentRound()) {
-            assert(false); // Should not reach this line 
+            assert(false); // Should not reach this line
         } catch {
             assert(true); // Expected revert
-        
         }
     }
 
@@ -61,10 +57,9 @@ contract FormalVerificationTest is Test{
         vm.prank(caller);
 
         try fundMe.openCampaign(1000e18, block.timestamp + 1 days) {
-            assert(false); // Should not reach this line 
+            assert(false); // Should not reach this line
         } catch {
             assert(true); // Expected revert
-        
         }
     }
 }

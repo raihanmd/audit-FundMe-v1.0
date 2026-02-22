@@ -7,7 +7,6 @@ import {FundMe} from "src/FundMe.sol";
 import {NftTier} from "src/NftTier.sol";
 
 contract FundMeRewardNft is ERC721, Ownable {
-
     // Type Declarations
 
     // Custome Errors
@@ -37,7 +36,7 @@ contract FundMeRewardNft is ERC721, Ownable {
         if (_ownerOf(tokenId) == address(0)) {
             revert FundMeRewardNft__TokenIdDoesNotExist();
         }
-            return s_tierToTokenURI[s_tokenIdToTier[tokenId]];
+        return s_tierToTokenURI[s_tokenIdToTier[tokenId]];
     }
 
     function setTierUri(NftTier tier, string memory uri) public onlyOwner {
@@ -47,6 +46,5 @@ contract FundMeRewardNft is ERC721, Ownable {
     function getTokenCounter() public view returns (uint256) {
         return s_tokenCounter;
     }
-    
 }
 

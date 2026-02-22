@@ -15,7 +15,7 @@ contract InvariantsFundMe is StdInvariant, Test {
 
     function setUp() public {
         DeployFundMe deployer = new DeployFundMe();
-        (fundMe, ) = deployer.run();
+        (fundMe,) = deployer.run();
         handler = new Handler(fundMe);
 
         // Register the handler contract for invariant testing
@@ -69,6 +69,4 @@ contract InvariantsFundMe is StdInvariant, Test {
         // Ronde saat ini tidak boleh lebih kecil dari ronde yang pernah dicatat Handler [cite: 68]
         assertGe(fundMe.getCurrentRound(), handler.lastSeenRound());
     }
-
-
 }

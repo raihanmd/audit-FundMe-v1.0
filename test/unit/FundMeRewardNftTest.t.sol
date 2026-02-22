@@ -11,22 +11,16 @@ import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Recei
 
 // Contract that implements IERC721Receiver to accept NFTs
 contract NFTReceiver is IERC721Receiver {
-    function onERC721Received(
-        address,
-        address,
-        uint256,
-        bytes calldata
-    ) external pure override returns (bytes4) {
+    function onERC721Received(address, address, uint256, bytes calldata) external pure override returns (bytes4) {
         return IERC721Receiver.onERC721Received.selector;
     }
 }
 
 contract FundMeRewardNftTest is Test {
-
     FundMeRewardNft public deployNftContract;
     DeployFundMe public deployer;
     FundMe public fundMe;
-    address public user = makeAddr('user');
+    address public user = makeAddr("user");
     HelperConfig public helperConfig;
     NFTReceiver public receiver;
 
@@ -63,7 +57,7 @@ contract FundMeRewardNftTest is Test {
 
         // Assert that the token URI is not empty
         assertEq(bytes(tokenUri).length > 0, true);
-        
+
         // Also assert that the token URI contains expected IPFS prefix
         string memory expectedUriPrefix = "ipfs://";
         string memory actualUriPrefix = _getUriPrefix(tokenUri);
@@ -76,13 +70,11 @@ contract FundMeRewardNftTest is Test {
         if (uriBytes.length < 7) {
             return ""; // Return empty string if URI is too short
         }
-        
+
         bytes memory prefix = new bytes(7);
         for (uint256 i = 0; i < 7; i++) {
             prefix[i] = uriBytes[i];
         }
         return string(prefix);
     }
-
-
 }

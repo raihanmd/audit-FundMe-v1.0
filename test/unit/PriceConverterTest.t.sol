@@ -14,7 +14,9 @@ contract MockPriceFeed {
     uint80 public roundId = 1;
     uint80 public answeredInRound = 1;
 
-    function setMockValues(uint8 _decimals, int256 _price, uint256 _updatedAt, uint80 _roundId, uint80 _answeredInRound) public {
+    function setMockValues(uint8 _decimals, int256 _price, uint256 _updatedAt, uint80 _roundId, uint80 _answeredInRound)
+        public
+    {
         decimals = _decimals;
         price = _price;
         updatedAt = _updatedAt;
@@ -52,7 +54,7 @@ contract PriceConverterBranchTest is Test {
     // Branch 1: decimals > 18
     function test_PriceConverter_RevertOnUnsupportDecimals() public {
         mockFeed.setMockValues(19, 2000e8, block.timestamp, 1, 1);
-        
+
         vm.expectRevert(PriceConverter.PriceConverter__UnsupportDecimals.selector);
         harness.getPrice(AggregatorV3Interface(address(mockFeed)));
     }
@@ -60,7 +62,7 @@ contract PriceConverterBranchTest is Test {
     // Branch 2: updatedAt == 0
     function test_PriceConverter_RevertOnRoundNotComplete() public {
         mockFeed.setMockValues(8, 2000e8, 0, 1, 1);
-        
+
         vm.expectRevert(PriceConverter.PriceConverter__RoundNotComplete.selector);
         harness.getPrice(AggregatorV3Interface(address(mockFeed)));
     }
@@ -68,7 +70,7 @@ contract PriceConverterBranchTest is Test {
     // Branch 3: price <= 0
     function test_PriceConverter_RevertOnPriceIsZero() public {
         mockFeed.setMockValues(8, 0, block.timestamp, 1, 1);
-        
+
         vm.expectRevert(PriceConverter.PriceConverter__PriceIsZero.selector);
         harness.getPrice(AggregatorV3Interface(address(mockFeed)));
     }
@@ -77,7 +79,7 @@ contract PriceConverterBranchTest is Test {
     function test_PriceConverter_RevertOnStaleRound() public {
         // roundId = 2, answeredInRound = 1 (berarti data basi/stale)
         mockFeed.setMockValues(8, 2000e8, block.timestamp, 2, 1);
-        
+
         vm.expectRevert(PriceConverter.PriceConverter__StaleRound.selector);
         harness.getPrice(AggregatorV3Interface(address(mockFeed)));
     }
@@ -85,22 +87,22 @@ contract PriceConverterBranchTest is Test {
     // Success Path: Menguji kalkulasi normal
     function test_PriceConverter_SuccessGetPrice() public {
         mockFeed.setMockValues(8, 2000e8, block.timestamp, 1, 1);
-        
+
         // Expected: 2000 * 10^(18-8) = 2000 * 10^10 = 20000000000000
         uint256 expectedPrice = 2000e18 / 1e8 * 1e8; // Simplifikasi logika library
         uint256 actualPrice = harness.getPrice(AggregatorV3Interface(address(mockFeed)));
-        
+
         assertEq(actualPrice, 2000e18);
     }
 
     function test_PriceConverter_SuccessGetConversionRate() public {
         mockFeed.setMockValues(8, 2000e8, block.timestamp, 1, 1);
-        
+
         uint256 ethAmount = 1 ether;
         // 1 ETH * $2000 / ETH = $2000
         uint256 expectedUsd = 2000e18;
         uint256 actualUsd = harness.getConversionRate(ethAmount, AggregatorV3Interface(address(mockFeed)));
-        
+
         assertEq(actualUsd, expectedUsd);
     }
 }

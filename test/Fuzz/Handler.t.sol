@@ -6,10 +6,7 @@ import {FundMe} from "src/FundMe.sol";
 import {CampaignLifeCycle} from "src/CampaignLifeCycle.sol";
 import {PriceConverter} from "src/PriceConverter.sol";
 
-
-
 contract Handler is Test {
-
     /* Type Declaration */
     using PriceConverter for uint256;
 
@@ -25,7 +22,7 @@ contract Handler is Test {
     uint256 public constant SEND_MINIMUM_ETH = 0.0025 ether;
     uint256 public constant MAX_FUND_AMOUNT = 100 ether;
 
-    address[] public funders; // Untuk melacak siapa saja yang sudah menyumbang 
+    address[] public funders; // Untuk melacak siapa saja yang sudah menyumbang
     mapping(address => bool) private hasFunded; // Untuk menghindari duplikasi di array funders
     uint256 public lastSeenRound; // melacak ronde terakhir untuk optimasi
 
@@ -61,7 +58,7 @@ contract Handler is Test {
         uint256 currentRound = fundMe.getCurrentRound();
 
         // Now withdraw if the campaign is closed and has balance
-        if(fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.CLOSED) {
+        if (fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.CLOSED) {
             // Only withdraw if there's a balance to withdraw
             if (fundMe.getRoundToContractBalance(currentRound) > 0) {
                 uint256 beforeBalance = address(fundMe).balance;
@@ -75,18 +72,20 @@ contract Handler is Test {
 
     function openCampaign() public {
         uint256 currentRound = fundMe.getCurrentRound();
-             if(fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.NOT_OPEN_YET || fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.FINALIZED) {
+        if (
+            fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.NOT_OPEN_YET
+                || fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.FINALIZED
+        ) {
             // Owner call openCampaign function
             vm.prank(owner);
             fundMe.openCampaign(1000e18, block.timestamp + 1 days);
         }
     }
 
-
     function closeCampaign() public {
         uint256 currentRound = fundMe.getCurrentRound();
 
-        if(fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
+        if (fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
             // Check if the conditions for closing are met (target reached OR deadline passed)
             uint256 target = fundMe.getRoundToFundraising(currentRound);
             uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
@@ -98,7 +97,7 @@ contract Handler is Test {
             bool targetReached = currentBalanceInUsd >= target;
             bool deadlinePassed = block.timestamp >= deadline;
 
-            if(targetReached || deadlinePassed) {
+            if (targetReached || deadlinePassed) {
                 vm.prank(owner);
                 fundMe.closeCampaign(currentRound);
             }
@@ -112,7 +111,7 @@ contract Handler is Test {
         attackerUint = bound(attackerUint, 1, type(uint160).max);
         attacker = address(uint160(attackerUint));
 
-        if(fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
+        if (fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
             // Check if the conditions for closing are met (target reached OR deadline passed)
             uint256 target = fundMe.getRoundToFundraising(currentRound);
             uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
@@ -124,12 +123,11 @@ contract Handler is Test {
             bool targetReached = currentBalanceInUsd >= target;
             bool deadlinePassed = block.timestamp >= deadline;
 
-            if(targetReached || deadlinePassed) {
+            if (targetReached || deadlinePassed) {
                 vm.prank(attacker);
                 fundMe.closeCampaign(currentRound);
             }
         }
-
     }
 
     function claimRewardNft(address funder) public {
@@ -138,7 +136,7 @@ contract Handler is Test {
         funderUint = bound(funderUint, 1, type(uint160).max);
         funder = address(uint160(funderUint));
 
-        if(fundMe.getRoundToCampignStatus(currentRound) != CampaignLifeCycle.NOT_OPEN_YET) {
+        if (fundMe.getRoundToCampignStatus(currentRound) != CampaignLifeCycle.NOT_OPEN_YET) {
             vm.prank(funder);
             fundMe.claimRewardNft(currentRound);
         }
@@ -152,10 +150,10 @@ contract Handler is Test {
         vm.prank(sender);
 
         // Ini akan memicu fungsi receive() atau fallback() di kontrak FundMe
-        (bool success, ) = address(fundMe).call{value: amount}("");
+        (bool success,) = address(fundMe).call{value: amount}("");
 
-        if(success) {
-            totalExpectedBalance += amount; 
+        if (success) {
+            totalExpectedBalance += amount;
             timesFundCalled++;
         }
 
@@ -163,16 +161,15 @@ contract Handler is Test {
     }
 
     function performUpkeep(bytes memory performData, address attacker) public {
- 
-    uint256 attackerUint = uint256(uint160(attacker));
-    attackerUint = bound(attackerUint, 1, type(uint160).max);
-    attacker = address(uint160(attackerUint));
+        uint256 attackerUint = uint256(uint160(attacker));
+        attackerUint = bound(attackerUint, 1, type(uint160).max);
+        attacker = address(uint160(attackerUint));
 
-    vm.prank(attacker);
-    (bool upkeepNeeded, ) = fundMe.checkUpkeep(performData);
-    
-    if (upkeepNeeded) {
-        fundMe.performUpkeep(performData);
+        vm.prank(attacker);
+        (bool upkeepNeeded,) = fundMe.checkUpkeep(performData);
+
+        if (upkeepNeeded) {
+            fundMe.performUpkeep(performData);
         }
     }
 
@@ -191,7 +188,7 @@ contract Handler is Test {
     }
 
     // Attacker trying to claimRewardNft without funding
-    function attackerClaimRewardNftWithoutFunding(address attacker) public  {
+    function attackerClaimRewardNftWithoutFunding(address attacker) public {
         uint256 attackerUint = uint256(uint160(attacker));
         attackerUint = bound(attackerUint, 1, type(uint160).max);
         attacker = address(uint160(attackerUint));
@@ -209,7 +206,7 @@ contract Handler is Test {
         attackerUint = bound(attackerUint, 1, type(uint160).max);
         attacker = address(uint160(attackerUint));
 
-        // aattacker trying to withdraw        
+        // aattacker trying to withdraw
         vm.prank(attacker);
         fundMe.withdraw(currentRound);
     }
@@ -224,10 +221,9 @@ contract Handler is Test {
         vm.deal(attacker, amount);
         vm.prank(attacker);
         fundMe.fund{value: amount}();
-        
+
         totalExpectedBalance += amount;
         timesFundCalled++;
-          
     }
 
     // Attacker trying to open campaign
@@ -242,10 +238,10 @@ contract Handler is Test {
 
     function withdrawBeforeDeadlineAndTargetReached() public {
         uint256 currentRound = fundMe.getCurrentRound();
-        if(fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
+        if (fundMe.getRoundToCampignStatus(currentRound) == CampaignLifeCycle.OPEN) {
             uint256 beforeBalance = address(fundMe).balance;
             // This should fail because the campaign is still open, so no balance should be reduced
-            vm.prank(owner);  
+            vm.prank(owner);
             try fundMe.withdraw(currentRound) {
                 // If withdraw does not revert, we need to adjust the expected balance
                 uint256 amounthWithdrawn = beforeBalance - address(fundMe).balance;
@@ -263,20 +259,20 @@ contract Handler is Test {
         attackerUint = bound(attackerUint, 1, type(uint160).max);
         attacker = address(uint160(attackerUint));
 
-            uint256 target = fundMe.getRoundToFundraising(currentRound);
-            uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
-            uint256 currentBalance = fundMe.getRoundToContractBalance(currentRound);
+        uint256 target = fundMe.getRoundToFundraising(currentRound);
+        uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
+        uint256 currentBalance = fundMe.getRoundToContractBalance(currentRound);
 
-            // Use the same conversion method as the FundMe contract
-            uint256 currentBalanceInUsd = currentBalance.getConversionRate(fundMe.getPriceFeed()); // This should match the price feed
+        // Use the same conversion method as the FundMe contract
+        uint256 currentBalanceInUsd = currentBalance.getConversionRate(fundMe.getPriceFeed()); // This should match the price feed
 
-            bool targetReached = currentBalanceInUsd < target;
-            bool deadlinePassed = block.timestamp < deadline;
+        bool targetReached = currentBalanceInUsd < target;
+        bool deadlinePassed = block.timestamp < deadline;
 
-            if(targetReached && deadlinePassed) {
-                vm.prank(attacker);
-                fundMe.closeCampaign(fundMe.getCurrentRound());
-            }
+        if (targetReached && deadlinePassed) {
+            vm.prank(attacker);
+            fundMe.closeCampaign(fundMe.getCurrentRound());
+        }
     }
 
     // attacker Cannot call CloseCampaign When campaign is not OPEN
@@ -288,31 +284,30 @@ contract Handler is Test {
 
         vm.prank(attacker);
         fundMe.closeCampaign(currentRound);
-
     }
 
     // Owner Can't call closeCampaign When AnyThreshold NotMet and
     function ownerCantCallCloseCampaignWhenAnyThresholdNotMet() public {
-       uint256 currentRound = fundMe.getCurrentRound();
+        uint256 currentRound = fundMe.getCurrentRound();
 
-            uint256 target = fundMe.getRoundToFundraising(currentRound);
-            uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
-            uint256 currentBalance = fundMe.getRoundToContractBalance(currentRound);
+        uint256 target = fundMe.getRoundToFundraising(currentRound);
+        uint256 deadline = fundMe.getRoundToDeadlineTimeStamp(currentRound);
+        uint256 currentBalance = fundMe.getRoundToContractBalance(currentRound);
 
-            // Use the same conversion method as the FundMe contract
-            uint256 currentBalanceInUsd = currentBalance.getConversionRate(fundMe.getPriceFeed()); // This should match the price feed
+        // Use the same conversion method as the FundMe contract
+        uint256 currentBalanceInUsd = currentBalance.getConversionRate(fundMe.getPriceFeed()); // This should match the price feed
 
-            bool targetReached = currentBalanceInUsd < target;
-            bool deadlinePassed = block.timestamp < deadline;
+        bool targetReached = currentBalanceInUsd < target;
+        bool deadlinePassed = block.timestamp < deadline;
 
-            if(targetReached && deadlinePassed) {
-                vm.prank(owner);
-                fundMe.closeCampaign(fundMe.getCurrentRound());
-            }
+        if (targetReached && deadlinePassed) {
+            vm.prank(owner);
+            fundMe.closeCampaign(fundMe.getCurrentRound());
+        }
     }
 
     // Attacker call closeCampaign using a random campaign round
-    function attackerCloseRandomRoundCampaign(address attacker, uint256 round) public  {
+    function attackerCloseRandomRoundCampaign(address attacker, uint256 round) public {
         uint256 attackerUint = uint256(uint160(attacker));
         attackerUint = bound(attackerUint, 1, type(uint160).max);
         attacker = address(uint160(attackerUint));
@@ -322,6 +317,4 @@ contract Handler is Test {
         vm.prank(attacker);
         fundMe.closeCampaign(round);
     }
-
-
 }

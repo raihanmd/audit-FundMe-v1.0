@@ -44,7 +44,6 @@ contract FundMeIntegrationTest is Test {
         // Withdraw Funds
         WithdrawFundMe withdrawScript = new WithdrawFundMe();
         withdrawScript.withdrawFundMe(address(fundMe));
-
     }
 }
 

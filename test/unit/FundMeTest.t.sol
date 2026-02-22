@@ -24,9 +24,7 @@ abstract contract CodeConstant {
     // Campaign configuration
     uint256 public FUNDRAISING_TARGET = 10000e18;
     uint256 public constant DEADLINE_DURATION = 1 hours;
-    uint256 public DEADLINE_TIMESTAMP =  block.timestamp + DEADLINE_DURATION;
-
-
+    uint256 public DEADLINE_TIMESTAMP = block.timestamp + DEADLINE_DURATION;
 }
 
 // Kontrak Mock untuk memaksa kegagalan transfer ETH
@@ -36,9 +34,7 @@ contract Rejector {
     }
 }
 
-
 contract FundMeTest is CodeConstant, Test {
-
     // Type Declarations
     using PriceConverter for uint256;
 
@@ -47,7 +43,6 @@ contract FundMeTest is CodeConstant, Test {
     DeployFundMe public deployer;
     address public funder = makeAddr("funder");
     address public notOwner = makeAddr("notOwner");
-
 
     event CampaignClosed(uint256 indexed roundCampaign, CampaignClosedReason indexed reason);
     event RewardNftMinted(address indexed to, uint256 tokenId, NftTier tier);
@@ -81,15 +76,14 @@ contract FundMeTest is CodeConstant, Test {
         // Assert
         assert(fundMe.getRoundToCampignStatus(fundMe.getCurrentRound()) == CampaignLifeCycle.OPEN);
         assertEq(fundMe.getFundersLengthByRound(fundMe.getCurrentRound()), 1);
-        assertEq(fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH);
+        assertEq(
+            fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH
+        );
         assertEq(fundMe.getRoundToContractBalance(fundMe.getCurrentRound()), CodeConstant.SEND_MINIMUM_ETH);
     }
 
-
-
     /* Test Positive Behavior */
     function test_FunderCanFundWhenSendEnoughEth() public _openCampaign {
-
         // Act
         vm.deal(funder, CodeConstant.SEND_MINIMUM_ETH);
         vm.prank(funder);
@@ -97,7 +91,9 @@ contract FundMeTest is CodeConstant, Test {
 
         // Assert
         assertEq(fundMe.getFundersLengthByRound(fundMe.getCurrentRound()), 1);
-        assertEq(fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH);
+        assertEq(
+            fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH
+        );
         assertEq(fundMe.getRoundToContractBalance(fundMe.getCurrentRound()), CodeConstant.SEND_MINIMUM_ETH);
     }
 
@@ -106,7 +102,6 @@ contract FundMeTest is CodeConstant, Test {
     }
 
     function test_CampaignStatusWillBeClosedWhenDeadlineTimeStampReached() public {
-
         // Arrange
         uint256 duration = 1 hours;
         uint256 deadline = block.timestamp + duration;
@@ -146,22 +141,22 @@ contract FundMeTest is CodeConstant, Test {
 
         // Also cek when owner have done withdraw the campaign status must be finalized
         assert(fundMe.getRoundToCampignStatus(roundCampaign) == CampaignLifeCycle.FINALIZED);
-        
+
         // For network-agnostic testing, allow for remaining balance due to various factors in forked networks
         // The remaining balance might be due to conversion rate differences, gas costs, or other factors
         uint256 expectedBalanceAfterWithdraw = fundMe.getRoundToContractBalance(roundCampaign); // Should be 0 after withdraw
-        
+
         // Since withdraw transfers all funds from the specific round, check that round balance is 0
         assertEq(expectedBalanceAfterWithdraw, 0, "Round contract balance should be 0 after withdrawal");
-        
+
         // The remaining balance in contract might be due to other factors in forked networks
         // We'll focus on the important assertion that the round is finalized and funds are transferred out of the round
 
         // Also cek the time is bigger than deadline timsestamp
         assert(block.timestamp > fundMe.getRoundToDeadlineTimeStamp(roundCampaign));
-}
+    }
 
-    function test_MultipleFundersCanFundAndOwnerCanWithdrawWhenTargetReached() public  _openCampaign {
+    function test_MultipleFundersCanFundAndOwnerCanWithdrawWhenTargetReached() public _openCampaign {
         // Arrange
         uint160 numberOfFunders = 10;
         uint160 startingFunderIndex = 1;
@@ -200,8 +195,7 @@ contract FundMeTest is CodeConstant, Test {
         assertEq(endingOwnerBalance, startingOwnerBalance + startingFundMeBalance);
     }
 
-
-      function test_FunderGetBronzeNftWhenSendEnoughEth() public _openCampaign {
+    function test_FunderGetBronzeNftWhenSendEnoughEth() public _openCampaign {
         // Arrange
         uint256 roundCampaign = fundMe.getCurrentRound();
         vm.deal(funder, CodeConstant.BRONZE_THRESHOLD);
@@ -312,7 +306,6 @@ contract FundMeTest is CodeConstant, Test {
         fundMe.withdraw(currentRound);
         vm.stopPrank();
 
-
         // Assert
         endingOwnerBalance = fundMe.getOwner().balance;
         endingFundMeBalance = fundMe.getRoundToContractBalance(currentRound);
@@ -330,11 +323,13 @@ contract FundMeTest is CodeConstant, Test {
 
         // Act
         vm.prank(funder);
-        (bool success, ) = address(fundMe).call{value: CodeConstant.SEND_MINIMUM_ETH}("");
+        (bool success,) = address(fundMe).call{value: CodeConstant.SEND_MINIMUM_ETH}("");
         require(success);
 
         // Assert
-        assertEq(fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH);
+        assertEq(
+            fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH
+        );
     }
 
     function test__FallbackTriggerFund() public _openCampaign {
@@ -344,14 +339,17 @@ contract FundMeTest is CodeConstant, Test {
         // Act
         vm.prank(funder);
         // Mengirim data random untuk memicu fallback
-        (bool success, ) = address(fundMe).call{value: CodeConstant.SEND_MINIMUM_ETH}(abi.encodeWithSignature("nonExistentFunction()"));
+        (bool success,) =
+            address(fundMe).call{value: CodeConstant.SEND_MINIMUM_ETH}(abi.encodeWithSignature("nonExistentFunction()"));
         require(success);
 
         // Assert
-        assertEq(fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH);
+        assertEq(
+            fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder), CodeConstant.SEND_MINIMUM_ETH
+        );
     }
 
-        function test__WithdrawWithZeroBalanceOrFinalizedRoundWithoutTranferBalance() public  {
+    function test__WithdrawWithZeroBalanceOrFinalizedRoundWithoutTranferBalance() public {
         // Arrange
         uint256 deadline = block.timestamp + 1 hours;
         uint256 target = 2000e18;
@@ -408,7 +406,7 @@ contract FundMeTest is CodeConstant, Test {
         assert(fundMe.getRoundToCampignStatus(fundMe.getCurrentRound()) == CampaignLifeCycle.CLOSED);
     }
 
-    function test__ClaimGoldReward() public  _openCampaign {
+    function test__ClaimGoldReward() public _openCampaign {
         // Arrange
         uint256 roundCampaign = fundMe.getCurrentRound();
         vm.deal(funder, 5 ether);
@@ -438,7 +436,7 @@ contract FundMeTest is CodeConstant, Test {
         vm.warp(deadline + 1);
 
         // Assert
-        (bool upkeepNeeded, ) = fundMe.checkUpkeep("");
+        (bool upkeepNeeded,) = fundMe.checkUpkeep("");
         assert(upkeepNeeded == true);
     }
 
@@ -478,7 +476,8 @@ contract FundMeTest is CodeConstant, Test {
         fundMe.fund{value: CodeConstant.RICH_FUNDER}();
 
         // Assert
-        (uint256 currentBalanceUsd, uint256 targetUsd, , CampaignLifeCycle status) = fundMe.getCampaignProgress(roundCampaign);
+        (uint256 currentBalanceUsd, uint256 targetUsd,, CampaignLifeCycle status) =
+            fundMe.getCampaignProgress(roundCampaign);
         uint256 expectedUsdAmount = CodeConstant.RICH_FUNDER.getConversionRate(fundMe.getPriceFeed());
 
         assertEq(currentBalanceUsd, expectedUsdAmount);
@@ -500,7 +499,8 @@ contract FundMeTest is CodeConstant, Test {
         vm.warp(deadline + 1);
 
         // Assert
-        (uint256 currentBalanceUsd, uint256 targetUsd, uint256 deadlineTimeStamp, CampaignLifeCycle status) = fundMe.getCampaignProgress(roundCampaign);
+        (uint256 currentBalanceUsd, uint256 targetUsd, uint256 deadlineTimeStamp, CampaignLifeCycle status) =
+            fundMe.getCampaignProgress(roundCampaign);
         uint256 expectedUsdAmount = CodeConstant.RICH_FUNDER.getConversionRate(fundMe.getPriceFeed());
 
         assertEq(currentBalanceUsd, expectedUsdAmount);
@@ -522,7 +522,9 @@ contract FundMeTest is CodeConstant, Test {
 
         // Assert
         assert(fundMe.getFundersLengthByRound(fundMe.getCurrentRound()) == 0);
-        assert(fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder) != CodeConstant.SEND_MINIMUM_ETH);
+        assert(
+            fundMe.getRoundToAddressToAmountFunder(fundMe.getCurrentRound(), funder) != CodeConstant.SEND_MINIMUM_ETH
+        );
     }
 
     function test__CloseCampaignFunctionWillBeRevertWhenCalledByNonOwner() public {
@@ -630,7 +632,6 @@ contract FundMeTest is CodeConstant, Test {
         vm.prank(owner);
         vm.expectRevert(FundMe.FundMe__FundraisingTargetMustBeMoreThanZero.selector);
         fundMe.openCampaign(fundraisingTarget, CodeConstant.DEADLINE_TIMESTAMP);
-
     }
 
     function test__OpenCampaignFunctionWillBeRevertWhenDeadlineTimeStampIsSmallerOrSameThanNow() public {
@@ -643,12 +644,11 @@ contract FundMeTest is CodeConstant, Test {
         fundMe.openCampaign(CodeConstant.FUNDRAISING_TARGET, deadline);
     }
 
-    function test__OpenCampaignFunctionCanBeRevertWhenCampaignStatusIsClosed() public _openCampaign  {
+    function test__OpenCampaignFunctionCanBeRevertWhenCampaignStatusIsClosed() public _openCampaign {
         // Arrange
         uint256 roundCampaign = fundMe.getCurrentRound();
         address owner = fundMe.getOwner();
         vm.deal(funder, CodeConstant.SEND_MINIMUM_ETH);
-
 
         // Act
         vm.prank(funder);
@@ -663,7 +663,6 @@ contract FundMeTest is CodeConstant, Test {
         emit CampaignClosed(roundCampaign, CampaignClosedReason.DEADLINE_PASSED);
         fundMe.closeCampaign(roundCampaign);
         CampaignLifeCycle campaignStatus = fundMe.getRoundToCampignStatus(roundCampaign);
-
 
         vm.prank(owner);
         vm.expectRevert(FundMe.FundMe__YouHaveToFinishCurrentRound.selector);
@@ -717,7 +716,6 @@ contract FundMeTest is CodeConstant, Test {
         vm.prank(owner);
         vm.expectRevert(FundMe.FundMe__WithdrawFailed.selector);
         fundMe.withdraw(roundCampaign);
-
     }
 
     function test__FundFunctionWillBeRevertWhenCampaignStatusIsNotOpen() public {
@@ -760,7 +758,7 @@ contract FundMeTest is CodeConstant, Test {
         fundMe.fund{value: CodeConstant.SEND_MINIMUM_ETH}();
 
         // Assert
-        (bool upKeepNeeded, ) = fundMe.checkUpkeep("");
+        (bool upKeepNeeded,) = fundMe.checkUpkeep("");
         assert(upKeepNeeded == false);
 
         vm.prank(notOwner);
@@ -786,5 +784,4 @@ contract FundMeTest is CodeConstant, Test {
         vm.expectRevert(FundMe.FundMe__InvalidRoundCampaign.selector);
         fundMe.withdraw(invalidRoundCampaign);
     }
-
 }

@@ -21,5 +21,4 @@ contract DeployFundMe is Script {
     function run() external returns (FundMe, HelperConfig) {
         return deployFundMe();
     }
-
 }
