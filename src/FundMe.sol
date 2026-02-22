@@ -297,7 +297,7 @@ contract FundMe is ReentrancyGuard, AutomationCompatibleInterface {
 
     /** * @dev Mengembalikan informasi detail progres kampanye ronde saat ini.
     * @return currentBalanceUsd Dana yang sudah terkumpul dalam USD.
-    * @return targetUsd Target penggalangan dana dalam USD.
+    * @return targetUsd Target penggaalangan dna dalam USD.
     * @return timeLeft Sisa waktu dalam detik (0 jika sudah lewat).
     * @return status Status kampanye saat ini.
     */

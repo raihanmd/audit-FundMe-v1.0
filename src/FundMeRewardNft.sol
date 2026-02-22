@@ -50,9 +50,3 @@ contract FundMeRewardNft is ERC721, Ownable {
     
 }
 
-// https://gateway.pinata.cloud/ipfs/bafkreiba5gmegdmuqjzxjlpz2ue4zzfntx44u6fntqo7lqxi7bmt2w4zcq
-//pfs://bafkreibocribsdyf63cmpzxbl4nyrlntq4rcal6qaj5djr3mbzl7h5wc7m
-
-//bafkreiba5gmegdmuqjzxjlpz2ue4zzfntx44u6fntqo7lqxi7bmt2w4zcq
-
-//https://gateway.pinata.cloud/ipfs/bafkreiggycx4dbt5pxqhgop7mqm7xfwmdb3j6qmata4jh3jhmcrx2rfsty

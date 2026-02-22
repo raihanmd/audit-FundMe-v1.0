@@ -13,7 +13,7 @@ clean  :; forge clean
 # Remove modules
 remove :; rm -rf .gitmodules && rm -rf .git/modules/* && rm -rf lib && touch .gitmodules && git add . && git commit -m "modules"
 
-install :; forge install cyfrin/foundry-devops@0.2.2 && forge install smartcontractkit/chainlink-brownie-contracts@1.1.1 && forge install foundry-rs/forge-std@v1.8.2
+install :; forge install cyfrin/foundry-devops@0.2.2 && forge install smartcontractkit/chainlink-brownie-contracts@1.1.1 && forge install foundry-rs/forge-std@v1.8.2 && forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
 
 # Update Dependencies
 update:; forge update
@@ -40,7 +40,7 @@ deploy:
 NETWORK_ARGS := --rpc-url http://localhost:8545 --private-key $(DEFAULT_ANVIL_KEY) --broadcast
 
 ifeq ($(findstring --network sepolia,$(ARGS)),--network sepolia)
-	NETWORK_ARGS := --rpc-url $(RPC_ETHEREUM_SEPOLIA_URL) --account testing-wallet --broadcast --verify --etherscan-api-key $(ETHERSCAN_API_KEY) -vvvv
+	NETWORK_ARGS := --rpc-url $(RPC_ETHEREUM_SEPOLIA_URL) --account testing-address --broadcast --verify --etherscan-api-key $(ETHERSCAN_API_KEY) -vvvv
 endif
 
 deploy-sepolia:
@@ -54,17 +54,23 @@ deploy-zk-sepolia:
 	forge create src/FundMe.sol:FundMe --rpc-url ${ZKSYNC_SEPOLIA_RPC_URL} --account default --constructor-args 0xfEefF7c3fB57d18C5C6Cdd71e45D2D0b4F9377bF --legacy --zksync
 
 
-# For deploying Interactions.s.sol:FundFundMe as well as for Interactions.s.sol:WithdrawFundMe we have to include a sender's address `--sender <ADDRESS>`
+# For deploying Interaction.s.sol:FundFundMe as well as for Interaction.s.sol:WithdrawFundMe we have to include a sender's address `--sender <ADDRESS>`
 SENDER_ADDRESS := 0xc8d06869Eb2F607902Bc9Bc95c15F3525c65e63B
- 
+
 openCampaign:
-	@forge script script/Interactions.s.sol:OpenCampaign --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+	@forge script script/Interaction.s.sol:OpenCampaignFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
 
 fund:
-	@forge script script/Interactions.s.sol:FundFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+	@forge script script/Interaction.s.sol:FundFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
 
 withdraw:
-	@forge script script/Interactions.s.sol:WithdrawFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+	@forge script script/Interaction.s.sol:WithdrawFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
 
 closeCampaign:
-	@forge script script/Interactions.s.sol:CloseCampaign --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+	@forge script script/Interaction.s.sol:CloseCampaignFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+
+claimRewardNft:
+	@forge script script/Interaction.s.sol:ClaimRewardNftFundMe --sender $(SENDER_ADDRESS) $(NETWORK_ARGS)
+
+
+# 50000000000000000

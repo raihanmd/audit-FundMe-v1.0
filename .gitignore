@@ -13,3 +13,20 @@ docs/
 # Dotenv file
 .env
 .venv/
+
+
+.env.*
+
+
+broadcast/
+
+node_modules/
+
+__pycache__/
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.gas-snapshot

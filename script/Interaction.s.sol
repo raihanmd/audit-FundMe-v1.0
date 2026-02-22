@@ -26,9 +26,9 @@ contract OpenCampaignFundMe is Script {
         
         // 2. Baca input dari terminal menggunakan environment variables
         // vm.envOr(nama_var, default_value) digunakan agar script tidak error jika var tidak diisi 
-        uint256 fundraisingTarget = vm.envOr("TARGET_USD", uint256(100)) * 1e18; // Konversi ke 18 desimal
-        uint256 durationDays = vm.envOr("DURATION_DAYS", uint256(7)); // Default 7 hari
-        uint256 deadlineTimeStamp = block.timestamp + (durationDays * 1 days);
+        uint256 fundraisingTarget = vm.envOr("TARGET_USD", uint256(20)) * 1e18; // Konversi ke 18 desimal
+        uint256 durationDays = vm.envOr("DURATION_DAYS", uint256(5)); // Default 7 hari
+        uint256 deadlineTimeStamp = block.timestamp + (durationDays * 1 minutes);
 
         // 3. Eksekusi [cite: 5]
         openCampaignFundMe(mostRecentlyDeployed, fundraisingTarget, deadlineTimeStamp);
@@ -90,5 +90,26 @@ contract WithdrawFundMe is Script {
     function run() public {
         address mostRecentlyDeployed = DevOpsTools.get_most_recent_deployment("FundMe", block.chainid);
         withdrawFundMe(mostRecentlyDeployed);
+    }
+}
+
+contract ClaimRewardNftFundMe is Script {
+    function claimRewardNftFundMe(address mostRecentlyDeployed, uint256 round) public {
+        vm.startBroadcast();
+        FundMe(payable(mostRecentlyDeployed)).claimRewardNft(round);
+        vm.stopBroadcast();
+        
+        console.log("Claimed reward NFT for round:", round);
+    }
+
+    function run() public {
+        address mostRecentlyDeployed = DevOpsTools.get_most_recent_deployment("FundMe", block.chainid);
+        FundMe fundMe = FundMe(payable(mostRecentlyDeployed));// Ambil instance kontrak FundMe
+        uint256 currentRound = fundMe.getCurrentRound();
+        
+        // Membaca ronde dari environment variable
+        uint256 roundToClaim = vm.envOr("ROUND_TO_CLAIM", currentRound);
+        
+        claimRewardNftFundMe(mostRecentlyDeployed, roundToClaim);
     }
 }
